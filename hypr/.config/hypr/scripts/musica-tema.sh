@@ -60,7 +60,8 @@ done
 # Faz os apps lerem as cores novas
 aplicar_cores() {
     hyprctl reload config-only >/dev/null   # bordas e brilho (sem mexer nos monitores)
-    pkill -SIGUSR2 -x waybar                # recarrega a barra
+    # a Waybar relê o cores.css sozinha (reload_style_on_change no config.jsonc);
+    # não usar SIGUSR2 aqui: ele reinicia a barra inteira e ela pisca
     pkill -SIGUSR1 -x kitty                 # recarrega as cores dos terminais abertos
     swaync-client -rs >/dev/null 2>&1       # Central de controle e notificações
     # o Rofi lê as cores sozinho cada vez que abre

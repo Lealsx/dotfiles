@@ -17,6 +17,10 @@
     "margin-right": 10,
     "spacing": 6,
 
+    // Cores novas (tema musical): relê só o CSS quando style.css ou cores.css
+    // mudam, sem fechar e abrir a barra (por isso ela não pisca)
+    "reload_style_on_change": true,
+
     "modules-left":   ["custom/menu", "hyprland/workspaces"],
     "modules-center": ["clock", "group/spotify", "custom/player"],
     "modules-right":  ["battery", "group/bandeja", "custom/central"],
