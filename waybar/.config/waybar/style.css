@@ -73,21 +73,21 @@ window#waybar.empty #window { background: transparent; }
 #custom-player         { color: @verde; }
 #custom-player.pausado { color: @apagado; }
 
-/* Spotify: uma pílula só com a música e os botões */
-@define-color spotify #1db954;
+/* Spotify: uma pílula só com a capa, a música e os botões, na cor do álbum */
 #spotify {
     background: alpha(@fundo, 0.85);
     border-radius: 10px;
     padding: 0 6px;
 }
-#custom-spotify          { color: @spotify; padding: 0 8px; }
+#image.capa { padding: 0 2px 0 6px; }
+#custom-spotify          { color: @destaque; padding: 0 8px; }
 #custom-spotify.fechado  { color: @apagado; }
 
 /* Música nova: o nome acende e "desce" de volta ao normal — roda UMA vez
    (a classe "nova" vem do spotify.sh por 2,5 s quando a música muda) */
 @keyframes musica-nova {
     0%   { color: #ffffff; background: alpha(@destaque, 0.55); text-shadow: 0 0 10px @destaque; }
-    100% { color: @spotify; background: transparent;            text-shadow: none; }
+    100% { color: @destaque; background: transparent;            text-shadow: none; }
 }
 #custom-spotify.nova {
     border-radius: 8px;
@@ -99,7 +99,7 @@ window#waybar.empty #window { background: transparent; }
 #custom-spotify-proxima  { color: @texto; padding: 0 7px; }
 #custom-spotify-anterior:hover,
 #custom-spotify-play:hover,
-#custom-spotify-proxima:hover { color: @spotify; }
+#custom-spotify-proxima:hover { color: @destaque; }
 #language   { color: @destaque; }
 #pulseaudio { color: @destaque; }
 #pulseaudio.muted { color: @apagado; }
@@ -173,11 +173,11 @@ tooltip label { color: @texto; }
 }
 
 
-/* Visualizador de música: barrinhas verdes (cor do Spotify) */
+/* Visualizador de música: barrinhas na cor do álbum */
 #custom-visualizador {
-    color: @spotify;
-    padding: 0 4px;
-    font-size: 12px;
+    color: @destaque;
+    padding: 0 6px;
+    font-size: 14px;
     letter-spacing: 1px;
 }
 

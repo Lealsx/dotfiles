@@ -77,10 +77,20 @@
 
     // ---------- Spotify ----------
     // Um "grupo" junta vários módulos numa pílula só:
-    // [ícone + música] [anterior] [tocar/pausar] [próxima]
+    // [capa] [ícone + música] [barrinhas] [anterior] [tocar/pausar] [próxima]
     "group/spotify": {
         "orientation": "horizontal",
-        "modules": ["custom/spotify", "custom/visualizador", "custom/spotify-anterior", "custom/spotify-play", "custom/spotify-proxima"]
+        "modules": ["image#capa", "custom/spotify", "custom/visualizador", "custom/spotify-anterior", "custom/spotify-play", "custom/spotify-proxima"]
+    },
+
+    // Miniatura da capa. O musica-tema.sh avisa (sinal 9) quando a música muda;
+    // o "interval" serve para ela sumir quando o Spotify fecha.
+    "image#capa": {
+        "exec": "~/.config/hypr/scripts/spotify.sh capa",
+        "size": 22,
+        "interval": 10,
+        "signal": 9,
+        "on-click": "~/.config/hypr/scripts/spotify.sh abrir"
     },
 
     // Música atual. Clique = abrir/mostrar o Spotify | rolar = próxima/anterior
@@ -105,7 +115,8 @@
         "on-click": "playerctl --player=spotify previous"
     },
     "custom/spotify-play": {
-        "format": "\uf04b \uf04c",
+        "exec": "~/.config/hypr/scripts/spotify.sh botao",
+        "format": "{}",
         "tooltip-format": "Tocar/pausar",
         "on-click": "playerctl --player=spotify play-pause"
     },

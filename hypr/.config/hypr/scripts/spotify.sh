@@ -4,6 +4,8 @@
 # =============================================================
 #    spotify.sh status → fica "escutando" o Spotify e avisa a barra
 #                        sempre que a música muda (usado pelo Waybar)
+#    spotify.sh botao  → ícone do botão tocar/pausar (muda com o estado)
+#    spotify.sh capa   → caminho da miniatura da capa (vazio = Spotify fechado)
 #    spotify.sh abrir  → se o Spotify estiver aberto, traz a janela
 #                        para a frente; se não, abre o Spotify
 #
@@ -55,6 +57,22 @@ case "$1" in
                 mostrar "$texto" "Pausado: $musica"$'\n'"$artista — $album" "pausado"
             fi
         done
+        ;;
+
+    botao)
+        # tocando → mostra "pausar"; pausado ou fechado → mostra "tocar"
+        tocar=$'\uf04b'; pausar=$'\uf04c'
+        echo "$tocar"
+        playerctl --player=spotify --follow status 2>/dev/null |
+        while read -r estado; do
+            [ "$estado" = "Playing" ] && echo "$pausar" || echo "$tocar"
+        done
+        ;;
+
+    capa)
+        # a imagem é baixada pelo musica-tema.sh a cada troca de música
+        pgrep -x spotify >/dev/null && [ -f "$HOME/.cache/musica/cartao.jpg" ] \
+            && echo "$HOME/.cache/musica/cartao.jpg"
         ;;
 
     abrir)

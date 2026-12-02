@@ -167,13 +167,17 @@ novo_album() {
     aplicar_cores   # troca o vídeo do fundo
 }
 
+# Baixa a capa pequena (cartão e miniatura da barra); de novo só se mudou
+baixar_cartao() {
+    [ "$1" = "$(cat "$CACHE/cartao.url" 2>/dev/null)" ] && return
+    curl -sf --max-time 10 -o "$CACHE/cartao.jpg" "$1" && echo "$1" > "$CACHE/cartao.url"
+}
+
 # Cartão "Tocando agora" + pulso na borda da janela ativa
 troca_de_musica() {
     local url="$1" musica="$2" artista="$3" album="$4"
-    # capa pequena para o cartão (baixa de novo só se mudou)
-    if [ "$url" != "$(cat "$CACHE/cartao.url" 2>/dev/null)" ]; then
-        curl -sf --max-time 10 -o "$CACHE/cartao.jpg" "$url" && echo "$url" > "$CACHE/cartao.url"
-    fi
+    baixar_cartao "$url"
+    pkill -RTMIN+9 -x waybar      # só atualiza a miniatura da capa (não reinicia a barra)
     # -a: nome do app (o SwayNC usa para não guardar o cartão no histórico)
     # synchronous: um cartão novo SUBSTITUI o anterior, em vez de empilhar
     notify-send -a "Tocando agora" -i "$CACHE/cartao.jpg" -t 5000 \
@@ -220,8 +224,12 @@ while true; do
     while IFS='|' read -r faixa url musica artista album; do
         [ -z "$url" ] && continue                          # Spotify fechou: fica o último
         if [ "$faixa" != "$faixa_anterior" ]; then         # trocou de MÚSICA
-            # na primeira linha (ao iniciar) não mostra o cartão
-            [ -n "$faixa_anterior" ] && troca_de_musica "$url" "$musica" "$artista" "$album" &
+            # na primeira linha (ao iniciar) só baixa a capa, sem mostrar o cartão
+            if [ -n "$faixa_anterior" ]; then
+                troca_de_musica "$url" "$musica" "$artista" "$album" &
+            else
+                baixar_cartao "$url" &
+            fi
             faixa_anterior="$faixa"
         fi
         [ -e "$DESLIGADO" ] && continue                    # tema musical desligado
