@@ -7,7 +7,8 @@
 #
 #  Desenha (com cairo) as peças do papel de parede e o ffmpeg junta
 #  tudo num vídeo curto em loop:
-#    fundo.png   → a capa ampliada, desfocada e escurecida (parado)
+#    fundo.png   → a capa ampliada, desfocada e escurecida (capa clara escurece
+#                  mais), com um degradê na cor do álbum e bordas sombreadas
 #    vinil.png   → disco de vinil com a capa no rótulo (este GIRA)
 #    frente.png  → a capa pequena com sombra e um brilho na cor do álbum
 #  Saída: wallpaper.mp4 (4 s, 24 quadros/s, loop perfeito) e wallpaper.png
@@ -28,9 +29,10 @@ from pathlib import Path
 LARG, ALT = 1920, 1080          # tamanho da tela
 CAPA = 480                      # lado da capa (pequena, no centro)
 DISCO = 460                     # diâmetro do vinil
-CAPA_X = LARG // 2 - CAPA // 2 - 120   # capa um pouco à esquerda do centro...
+CAPA_X = 240                    # capa à esquerda: à direita fica o texto do
+                                # Quickshell (nome da música e progresso)
 CAPA_Y = ALT // 2 - CAPA // 2
-DISCO_CX = CAPA_X + CAPA // 2 + 210    # ...para o disco aparecer à direita
+DISCO_CX = CAPA_X + CAPA // 2 + 210    # o disco aparece à direita da capa
 DISCO_CY = ALT // 2
 SEGUNDOS, QPS = 4, 24           # uma volta do disco = 4 s
 
@@ -144,8 +146,53 @@ def frente(imagem, cor, saida):
         retangulo_arredondado(ctx, CAPA_X - i + 8, CAPA_Y - i + 14, CAPA + 2 * i, CAPA + 2 * i, 6 + i)
         ctx.set_source_rgba(0, 0, 0, 0.035)
         ctx.fill()
+    # a capa, com os cantos arredondados e um fio de luz na beirada
+    ctx.save()
+    retangulo_arredondado(ctx, CAPA_X, CAPA_Y, CAPA, CAPA, 18)
+    ctx.clip()
     desenhar_capa(ctx, imagem, CAPA_X, CAPA_Y, CAPA)
+    ctx.restore()
+    retangulo_arredondado(ctx, CAPA_X + 0.5, CAPA_Y + 0.5, CAPA - 1, CAPA - 1, 18)
+    ctx.set_source_rgba(1, 1, 1, 0.14)
+    ctx.set_line_width(1)
+    ctx.stroke()
     sup.write_to_png(saida)
+
+
+BRILHO_FUNDO = 0.20     # brilho médio que o fundo deve ter (0 = preto, 1 = branco)
+
+
+def acabamento_do_fundo(arquivo, cor):
+    """Escurece o fundo conforme o brilho dele e põe degradê e bordas sombreadas."""
+    sup = cairo.ImageSurface.create_from_png(arquivo)
+    dados, passo = sup.get_data(), sup.get_stride()
+    soma = n = 0
+    for y in range(0, ALT, 20):
+        for x in range(0, LARG, 20):
+            b, g, r = dados[y * passo + x * 4: y * passo + x * 4 + 3]
+            # o olho acha o azul/roxo "escuro", mas saturado ele cansa: por isso
+            # conta também o canal mais forte
+            soma += max(0.2126 * r + 0.7152 * g + 0.0722 * b, 0.55 * max(r, g, b))
+            n += 1
+    brilho = soma / n / 255
+    ctx = cairo.Context(sup)
+    # véu preto: quanto mais clara a capa, mais forte (capa escura: nenhum)
+    ctx.set_source_rgba(0, 0, 0, max(0, 1 - BRILHO_FUNDO / max(brilho, 0.01)))
+    ctx.paint()
+    # degradê na cor do álbum, subindo do rodapé (atrás das barras de som)
+    r, g, b = cor_viva(cor)
+    grad = cairo.LinearGradient(0, ALT, 0, ALT * 0.45)
+    grad.add_color_stop_rgba(0, r, g, b, 0.16)
+    grad.add_color_stop_rgba(1, r, g, b, 0)
+    ctx.set_source(grad)
+    ctx.paint()
+    # bordas sombreadas (vinheta)
+    vin = cairo.RadialGradient(LARG / 2, ALT / 2, ALT * 0.45, LARG / 2, ALT / 2, LARG * 0.62)
+    vin.add_color_stop_rgba(0, 0, 0, 0, 0)
+    vin.add_color_stop_rgba(1, 0, 0, 0, 0.6)
+    ctx.set_source(vin)
+    ctx.paint()
+    sup.write_to_png(arquivo)
 
 
 TRANSICAO = 2.4    # duração da transição (s)
@@ -207,6 +254,7 @@ def main():
     subprocess.run(ff + ["-i", str(capa_png), "-vf",
         f"scale={LARG}:{LARG},crop={LARG}:{ALT},boxblur=30:3,eq=brightness=-0.12:saturation=1.3",
         "-frames:v", "1", str(pasta / "fundo.png")], check=True)
+    acabamento_do_fundo(str(pasta / "fundo.png"), cor)
 
     # vídeo: fundo + disco girando (atrás) + capa com brilho (na frente)
     x, y = DISCO_CX - DISCO // 2, DISCO_CY - DISCO // 2
