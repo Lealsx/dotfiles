@@ -102,6 +102,7 @@ Iniciar: `qs -c musica -d` · parar: `qs -c musica kill`
 | O que aparece e onde | `config.jsonc` (listas `modules-left/center/right`) |
 | Visual, animações, espaçamentos | `style.css` |
 | Cores padrão | `cores-muzan.css` (`cores.css` é gerado) |
+| Spotify na barra (só com o tema musical desligado) | `scripts/spotify.sh`, função `tema_ligado` |
 | Visualizador (número de barras, velocidade) | `cava.conf` |
 
 ### 🎛️ Central de controle e notificações — `swaync/.config/swaync/`

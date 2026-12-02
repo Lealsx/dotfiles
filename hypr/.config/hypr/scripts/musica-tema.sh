@@ -209,6 +209,11 @@ if [ "$1" = "alternar" ]; then
         msg="Desligado: voltou o tema Muzan."
     fi
     aplicar_cores
+    # bloco do Spotify na barra: some com o tema ligado e volta com ele desligado
+    # (ao perder o playerctl/cava, os scripts da barra conferem o tema de novo)
+    pkill -f '^playerctl --player=spotify --follow'
+    pkill -f '^cava -p .*/waybar/cava.conf'
+    pkill -RTMIN+9 -x waybar
     qs -c musica ipc call musica atualizar >/dev/null 2>&1      # mostra/esconde o nome da música
     setsid "$SCRIPTS/wallpaper.sh" >/dev/null 2>&1 8>&- 9>&-   # não herda as travas (flock)
     notify-send -i spotify "Tema musical" "$msg"

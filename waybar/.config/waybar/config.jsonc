@@ -76,6 +76,8 @@
     },
 
     // ---------- Spotify ----------
+    // Só aparece com o tema musical DESLIGADO (Super + Shift + W): com ele
+    // ligado, o nome da música já está no fundo. Quem esconde é o spotify.sh.
     // Um "grupo" junta vários módulos numa pílula só:
     // [capa] [ícone + música] [barrinhas] [anterior] [tocar/pausar] [próxima]
     "group/spotify": {
@@ -96,6 +98,7 @@
     // Música atual. Clique = abrir/mostrar o Spotify | rolar = próxima/anterior
     "custom/spotify": {
         "exec": "~/.config/hypr/scripts/spotify.sh status",
+        "hide-empty-text": true,
         "return-type": "json",
         "format": "\uf1bc {}",
         "on-click": "~/.config/hypr/scripts/spotify.sh abrir",
@@ -110,7 +113,10 @@
         "tooltip": false
     },
     "custom/spotify-anterior": {
-        "format": "\uf048",
+        "exec": "~/.config/hypr/scripts/spotify.sh icone anterior",
+        "interval": "once",
+        "signal": 9,
+        "format": "{}",
         "tooltip-format": "Música anterior",
         "on-click": "playerctl --player=spotify previous"
     },
@@ -121,7 +127,10 @@
         "on-click": "playerctl --player=spotify play-pause"
     },
     "custom/spotify-proxima": {
-        "format": "\uf051",
+        "exec": "~/.config/hypr/scripts/spotify.sh icone proxima",
+        "interval": "once",
+        "signal": 9,
+        "format": "{}",
         "tooltip-format": "Próxima música",
         "on-click": "playerctl --player=spotify next"
     },

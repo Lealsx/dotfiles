@@ -5,3 +5,7 @@
 @define-color apagado   {{colors.outline.default.hex}};
 @define-color destaque  {{colors.primary.default.hex}};
 @define-color destaque2 {{colors.secondary.default.hex}};
+
+/* Tema musical ligado: o bloco do Spotify some da barra (sem isto sobraria
+   uma pílula vazia). O cores-muzan.css não tem esta regra, então ele volta. */
+window#waybar #spotify { background: transparent; padding: 0; }

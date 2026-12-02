@@ -5,6 +5,7 @@
 #  Roda o cava e converte os números 0–7 em ▁▂▃▄▅▆▇█.
 #  - Sem som tocando → barrinhas paradas no chão (▁▁▁▁)
 #  - Modo economia ligado → para o cava e deixa as barrinhas paradas
+#  - Tema musical ligado → não mostra nada (as barras grandes ficam no fundo)
 #  - cava não instalado → não mostra nada
 # =============================================================
 
@@ -17,6 +18,10 @@ parado=$(printf '▁%.0s' $(seq "${barras:-10}"))
 command -v cava >/dev/null || { echo ""; exec sleep infinity; }
 
 while true; do
+    if [ ! -e "$HOME/.cache/musica/desligado" ]; then
+        echo               # tema musical ligado: escondido, cava desligado
+        while [ ! -e "$HOME/.cache/musica/desligado" ]; do sleep 2; done
+    fi
     if [ -e "$economia" ]; then
         echo "$parado"     # barrinhas paradas, cava desligado
         sleep 5
