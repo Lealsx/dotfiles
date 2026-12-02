@@ -28,7 +28,7 @@ Os programas leem as configurações em `~/.config/...`, mas lá só existem
 
 Por isso **editar em qualquer um dos dois lugares dá no mesmo**: é o mesmo arquivo.
 Cada pasta de primeiro nível do `~/dotfiles` é um "pacote" do **stow**
-(hypr, waybar, rofi, swaync, kitty, swappy, icones, matugen).
+(hypr, waybar, rofi, swaync, kitty, swappy, icones, matugen, quickshell).
 
 > ⚠️ Nunca apague a pasta `~/dotfiles`: todas as configurações estão nela.
 
@@ -82,6 +82,17 @@ Cada pasta de primeiro nível do `~/dotfiles` é um "pacote" do **stow**
 | Esquema de cores (mais fiel / mais vibrante) | `scripts/musica-tema.sh`, função `cores_do_album` (`scheme-content`) |
 | Quais cores do álbum vão para cada app | `matugen/.config/matugen/modelos/` |
 | Cartão "Tocando agora" e pulso ao trocar de música | `scripts/musica-tema.sh`, função `troca_de_musica` |
+
+### 🎶 Barras de som e nome da música no fundo — `quickshell/.config/quickshell/musica/`
+| Quero mudar... | Onde |
+|---|---|
+| Altura das barras, posição do texto | `shell.qml`, seção "ajustes" no topo |
+| Quantidade de barras | `cava.conf` (`bars`) **e** `shell.qml` (`nBarras`), iguais |
+| Suavidade e velocidade | `cava.conf` (`noise_reduction`, `framerate`) |
+| Cores sem álbum (Muzan) | `cores-muzan.json` (`cores.json` é gerado: não edite) |
+
+Só aparece no monitor com a área de trabalho vazia e some no modo economia.
+Iniciar: `qs -c musica -d` · parar: `qs -c musica kill`
 
 ### 📊 Barra do topo — `waybar/.config/waybar/`
 | Quero mudar… | Arquivo |
@@ -204,6 +215,7 @@ gerados pelo tema musical, backups `.bak` e temporários.
 |---|---|
 | Faixa vermelha no topo | Erro na config do Hyprland: ela diz o arquivo e a linha |
 | Barra sumiu | `waybar &` no terminal (mostra o erro) |
+| Barras de som do fundo sumiram | `qs -c musica` no terminal (mostra o erro) |
 | Tema musical parou | `~/.config/hypr/scripts/musica-tema.sh &` |
 | Computador travando / lento | Ligue o modo economia (`Super + Shift + B`); vídeo de fundo e efeitos pesam na placa Intel |
 | Tela preta ao entrar | `Ctrl + Alt + F3`, faça login e rode `claude --continue` |

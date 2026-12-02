@@ -44,6 +44,7 @@ PARES=(
     "$HOME/.config/rofi/cores.rasi:$HOME/.config/rofi/cores-muzan.rasi"
     "$HOME/.config/kitty/cores.conf:$HOME/.config/kitty/cores-muzan.conf"
     "$HOME/.config/swaync/cores.css:$HOME/.config/swaync/cores-muzan.css"
+    "$HOME/.config/quickshell/musica/cores.json:$HOME/.config/quickshell/musica/cores-muzan.json"
 )
 
 # Volta as cores do Muzan (o Hyprland usa cores-muzan.lua quando cores.lua não existe)
@@ -64,6 +65,7 @@ aplicar_cores() {
     # não usar SIGUSR2 aqui: ele reinicia a barra inteira e ela pisca
     pkill -SIGUSR1 -x kitty                 # recarrega as cores dos terminais abertos
     swaync-client -rs >/dev/null 2>&1       # Central de controle e notificações
+    # o Quickshell (barras e nome da música no fundo) relê o cores.json sozinho
     # o Rofi lê as cores sozinho cada vez que abre
 }
 
@@ -204,6 +206,7 @@ if [ "$1" = "alternar" ]; then
         msg="Desligado: voltou o tema Muzan."
     fi
     aplicar_cores
+    qs -c musica ipc call musica atualizar >/dev/null 2>&1      # mostra/esconde o nome da música
     setsid "$SCRIPTS/wallpaper.sh" >/dev/null 2>&1 8>&- 9>&-   # não herda as travas (flock)
     notify-send -i spotify "Tema musical" "$msg"
     exit 0

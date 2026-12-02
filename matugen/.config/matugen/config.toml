@@ -29,3 +29,7 @@ output_path = "~/.config/kitty/cores.conf"
 [templates.swaync]
 input_path  = "~/.config/matugen/modelos/swaync.css"
 output_path = "~/.config/swaync/cores.css"
+
+[templates.quickshell]
+input_path  = "~/.config/matugen/modelos/cores.json"
+output_path = "~/.config/quickshell/musica/cores.json"

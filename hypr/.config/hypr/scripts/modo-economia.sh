@@ -40,5 +40,6 @@ fi
 
 hyprctl reload >/dev/null          # aplica o economia.lua (efeitos e 60 Hz)
 setsid "$HOME/.config/hypr/scripts/wallpaper.sh" >/dev/null 2>&1 &   # vídeo ⇄ imagem parada
+qs -c musica ipc call musica atualizar >/dev/null 2>&1   # esconde/mostra as barras de som
 pkill -RTMIN+8 waybar              # avisa a barra para atualizar a folha
 notify-send -i battery "Modo economia" "$mensagem"

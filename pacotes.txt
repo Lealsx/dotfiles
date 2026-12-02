@@ -52,6 +52,8 @@ cava
 # Tema musical: cores tiradas da capa do álbum
 matugen
 python-cairo
+# barras de som e nome da música por cima do papel de parede
+quickshell
 
 # Para instalar estes dotfiles
 stow

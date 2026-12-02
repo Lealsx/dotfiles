@@ -19,6 +19,7 @@ Feito para um notebook (Intel + NVIDIA) com dois teclados: **inglês internacion
 | `kitty/` | [kitty](https://sw.kovidgoyal.net/kitty/) | Terminal |
 | `swappy/` | [swappy](https://github.com/jtheoof/swappy) | Editor de capturas de tela |
 | `icones/` | — | Cursor padrão (`~/.icons/default`) para apps que não seguem o tema |
+| `quickshell/` | [Quickshell](https://quickshell.org) | Barras de som e nome da música por cima do papel de parede |
 | `matugen/` | [matugen](https://github.com/InioX/matugen) | Modelos de cores do tema musical |
 | `sistema/sddm/` | [SDDM](https://github.com/sddm/sddm) + [SilentSDDM](https://github.com/uiriansan/SilentSDDM) | Tela de login no tema Muzan (fora do stow, ver abaixo) |
 
@@ -180,7 +181,7 @@ Botão direito no ☰ liga/desliga o "não perturbe". Configuração: `swaync/co
 O sistema muda com o **álbum que está tocando no Spotify** (`hypr/scripts/musica-tema.sh`):
 
 1. baixa a **capa do álbum** (o Spotify informa a URL pelo `playerctl`);
-2. `musica-wallpaper.py` monta o **papel de parede animado**: a capa no centro com um
+2. `musica-wallpaper.py` monta o **papel de parede animado**: a capa à esquerda com um
    brilho na cor do álbum, a mesma capa desfocada no fundo e um **disco de vinil girando**
    atrás dela (desenhado com cairo, juntado pelo ffmpeg num vídeo de 4 s em loop);
    e uma **transição "trocando o disco"** (~2,4 s): a capa e o disco antigos saem pela
