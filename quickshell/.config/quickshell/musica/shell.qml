@@ -118,6 +118,7 @@ ShellRoot {
                         width: barras.larg
                         height: Math.max(6, (Number(raiz.alturas[index]) || 0) / 1000 * raiz.alturaBarras)
                         radius: Math.min(width, height) / 2
+                        border { width: 1; color: "#50000000" }   // contorno: aparece em fundo claro
                         opacity: raiz.parado ? 0.35 : 0.9
                         // só ao parar: com música, o cava já manda o movimento pronto
                         Behavior on height { enabled: raiz.parado; NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
@@ -130,8 +131,18 @@ ShellRoot {
                 }
             }
 
+            // Cartão translúcido atrás do texto: legível em capas claras e quase
+            // invisível nas escuras (mais transparente = número menor no fim da cor)
+            Rectangle {
+                visible: texto.visible
+                anchors { fill: texto; margins: -32 }
+                radius: 20
+                color: Qt.rgba(0, 0, 0, 0.55)
+            }
+
             // Nome da música e progresso
             Column {
+                id: texto
                 visible: raiz.temaLigado && raiz.spotify !== null && raiz.spotify.trackTitle !== ""
                 x: raiz.textoX
                 anchors.verticalCenter: parent.verticalCenter
@@ -142,7 +153,6 @@ ShellRoot {
                     width: parent.width
                     text: raiz.spotify?.trackTitle ?? ""
                     textFormat: Text.PlainText
-                    style: Text.Raised; styleColor: "#90000000"   // sombra: legível em fundo claro
                     color: raiz.cores.texto
                     font { family: "Adwaita Sans"; pixelSize: 58; weight: Font.Bold; letterSpacing: -1 }
                     wrapMode: Text.Wrap
@@ -154,7 +164,6 @@ ShellRoot {
                     width: parent.width
                     text: [raiz.spotify?.trackArtist, raiz.spotify?.trackAlbum].filter(t => t).join("  ·  ")
                     textFormat: Text.PlainText
-                    style: Text.Raised; styleColor: "#90000000"   // sombra: legível em fundo claro
                     color: raiz.cores.apagado
                     font { family: "Adwaita Sans"; pixelSize: 24 }
                     elide: Text.ElideRight
@@ -188,14 +197,12 @@ ShellRoot {
                         text: raiz.tempo(raiz.spotify?.position ?? 0)
                         color: raiz.cores.apagado
                         font { family: "Adwaita Sans"; pixelSize: 16 }
-                        style: Text.Raised; styleColor: "#90000000"
                     }
                     Text {
                         anchors.right: parent.right
                         text: raiz.tempo(trilho.total)
                         color: raiz.cores.apagado
                         font { family: "Adwaita Sans"; pixelSize: 16 }
-                        style: Text.Raised; styleColor: "#90000000"
                     }
                 }
             }

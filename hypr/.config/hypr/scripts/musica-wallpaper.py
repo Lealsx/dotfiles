@@ -7,8 +7,7 @@
 #
 #  Desenha (com cairo) as peças do papel de parede e o ffmpeg junta
 #  tudo num vídeo curto em loop:
-#    fundo.png   → a capa ampliada, desfocada e escurecida (capa clara escurece
-#                  mais), com um degradê na cor do álbum e bordas sombreadas
+#    fundo.png   → a capa ampliada, desfocada e escurecida (parado)
 #    vinil.png   → disco de vinil com a capa no rótulo (este GIRA)
 #    frente.png  → a capa pequena com sombra e um brilho na cor do álbum
 #  Saída: wallpaper.mp4 (4 s, 24 quadros/s, loop perfeito) e wallpaper.png
@@ -159,42 +158,6 @@ def frente(imagem, cor, saida):
     sup.write_to_png(saida)
 
 
-BRILHO_FUNDO = 0.34     # brilho médio que o fundo deve ter (0 = preto, 1 = branco)
-
-
-def acabamento_do_fundo(arquivo, cor):
-    """Escurece o fundo conforme o brilho dele e põe degradê e bordas sombreadas."""
-    sup = cairo.ImageSurface.create_from_png(arquivo)
-    dados, passo = sup.get_data(), sup.get_stride()
-    soma = n = 0
-    for y in range(0, ALT, 20):
-        for x in range(0, LARG, 20):
-            b, g, r = dados[y * passo + x * 4: y * passo + x * 4 + 3]
-            # o olho acha o azul/roxo "escuro", mas saturado ele cansa: por isso
-            # conta também o canal mais forte
-            soma += max(0.2126 * r + 0.7152 * g + 0.0722 * b, 0.55 * max(r, g, b))
-            n += 1
-    brilho = soma / n / 255
-    ctx = cairo.Context(sup)
-    # véu preto: quanto mais clara a capa, mais forte (capa escura: nenhum)
-    ctx.set_source_rgba(0, 0, 0, max(0, 1 - BRILHO_FUNDO / max(brilho, 0.01)))
-    ctx.paint()
-    # degradê na cor do álbum, subindo do rodapé (atrás das barras de som)
-    r, g, b = cor_viva(cor)
-    grad = cairo.LinearGradient(0, ALT, 0, ALT * 0.45)
-    grad.add_color_stop_rgba(0, r, g, b, 0.16)
-    grad.add_color_stop_rgba(1, r, g, b, 0)
-    ctx.set_source(grad)
-    ctx.paint()
-    # bordas sombreadas (vinheta)
-    vin = cairo.RadialGradient(LARG / 2, ALT / 2, ALT * 0.45, LARG / 2, ALT / 2, LARG * 0.62)
-    vin.add_color_stop_rgba(0, 0, 0, 0, 0)
-    vin.add_color_stop_rgba(1, 0, 0, 0, 0.4)
-    ctx.set_source(vin)
-    ctx.paint()
-    sup.write_to_png(arquivo)
-
-
 TRANSICAO = 2.4    # duração da transição (s)
 SAI, ENTRA = 0.5, 1.5   # o antigo sai em 0,5 s; o novo entra em 1,5 s
 
@@ -252,9 +215,8 @@ def main():
     ff = ["nice", "-n", "15", "ffmpeg", "-v", "error", "-y"]
     # fundo: capa ampliada para cobrir a tela, bem desfocada e escurecida
     subprocess.run(ff + ["-i", str(capa_png), "-vf",
-        f"scale={LARG}:{LARG},crop={LARG}:{ALT},boxblur=30:3,eq=brightness=-0.04:saturation=1.3",
+        f"scale={LARG}:{LARG},crop={LARG}:{ALT},boxblur=30:3,eq=brightness=-0.12:saturation=1.3",
         "-frames:v", "1", str(pasta / "fundo.png")], check=True)
-    acabamento_do_fundo(str(pasta / "fundo.png"), cor)
 
     # vídeo: fundo + disco girando (atrás) + capa com brilho (na frente)
     x, y = DISCO_CX - DISCO // 2, DISCO_CY - DISCO // 2
