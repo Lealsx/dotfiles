@@ -115,8 +115,6 @@ trocar_fundo() {
     local socket="$XDG_RUNTIME_DIR/mpvpaper.sock"
     if [ -S "$socket" ] && pgrep -x mpvpaper >/dev/null && [ -f "$ALBUM/transicao.mp4" ] \
        && [ ! -e "$HOME/.cache/hypr-economia" ]; then
-        # disco guardado na capa? tira antes de trocar (as imagens são do álbum antigo)
-        [ "$(qs -c musica ipc call musica tirar 2>/dev/null)" = "true" ] && sleep 0.95
         # replace = toca já | append = entra na fila | loop-file só vale para aquele arquivo
         mpv_comando loadfile "$ALBUM/transicao.mp4" replace -1 "loop-file=no"
         mpv_comando loadfile "$ALBUM/wallpaper.mp4" append -1 "loop-file=inf"

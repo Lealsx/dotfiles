@@ -81,7 +81,6 @@ Cada pasta de primeiro nível do `~/dotfiles` é um "pacote" do **stow**
 | Como a cor dominante é escolhida | mesmo arquivo: função `cor_dominante` |
 | Esquema de cores (mais fiel / mais vibrante) | `scripts/musica-tema.sh`, função `cores_do_album` (`scheme-content`) |
 | Quais cores do álbum vão para cada app | `matugen/.config/matugen/modelos/` |
-| Disco entrando/saindo da capa (duração) | `quickshell/.../shell.qml`, animações `entrar` e `sair` (a saída inteira deve caber no 0,95 s dos scripts) |
 | Freada do vinil ao pausar (duração) | `scripts/wallpaper-pausa.sh`, chamadas de `acelerar` |
 | Cartão "Tocando agora" e pulso ao trocar de música | `scripts/musica-tema.sh`, função `troca_de_musica` |
 

@@ -35,11 +35,6 @@ CAPA_Y = ALT // 2 - CAPA // 2
 DISCO_CX = CAPA_X + CAPA // 2 + 210    # o disco aparece à direita da capa
 DISCO_CY = ALT // 2
 SEGUNDOS, QPS = 4, 24           # uma volta do disco = 4 s
-# Padrão de cor do vídeo (bt709, o de HD). Sem isto o player mostra cores um pouco
-# diferentes das imagens, e o disco "pula" de cor quando o Quickshell o guarda na capa.
-# (mudou posição ou tamanho do disco? ajuste também o shell.qml do Quickshell)
-COR709 = "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"
-TAG709 = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
 
 
 def cor_dominante(imagem):
@@ -235,10 +230,10 @@ def transicao(antigo, novo):
         f"[fundo][vinil_a]overlay=x='{x0}+{saida}':y={y0}:eval=frame[a];"
         f"[a][frente_a]overlay=x='{saida}':y=0:eval=frame[b];"
         f"[b][vinil_n]overlay=x='{x0}+{entrada}':y={y0}:eval=frame[c];"
-        f"[c][frente_n]overlay=x='{entrada}':y=0:eval=frame,{COR709}"
+        f"[c][frente_n]overlay=x='{entrada}':y=0:eval=frame,format=yuv420p"
     )
     subprocess.run(ff + entradas + ["-filter_complex", filtro, "-t", str(T), "-r", str(QPS),
-                   "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-an", *TAG709,
+                   "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-an",
                    "-movflags", "+faststart", str(novo / "transicao.mp4")], check=True)
 
 
@@ -269,9 +264,9 @@ def main():
         "-loop", "1", "-framerate", str(QPS), "-i", str(pasta / "frente.png"),
         "-filter_complex",
         f"[1:v]format=rgba,rotate=2*PI*t/{SEGUNDOS}:c=none:ow=iw:oh=ih[disco];"
-        f"[0:v][disco]overlay={x}:{y}[a];[a][2:v]overlay=0:0,{COR709}",
+        f"[0:v][disco]overlay={x}:{y}[a];[a][2:v]overlay=0:0,format=yuv420p",
         "-t", str(SEGUNDOS), "-r", str(QPS), "-c:v", "libx264", "-preset", "medium",
-        "-crf", "23", "-an", *TAG709, "-movflags", "+faststart", str(pasta / "wallpaper.novo.mp4")],
+        "-crf", "23", "-an", "-movflags", "+faststart", str(pasta / "wallpaper.novo.mp4")],
         check=True)
     subprocess.run(ff + ["-i", str(pasta / "wallpaper.novo.mp4"), "-frames:v", "1",
                          str(pasta / "wallpaper.png")], check=True)
