@@ -142,6 +142,7 @@ ShellRoot {
                     width: parent.width
                     text: raiz.spotify?.trackTitle ?? ""
                     textFormat: Text.PlainText
+                    style: Text.Raised; styleColor: "#90000000"   // sombra: legível em fundo claro
                     color: raiz.cores.texto
                     font { family: "Adwaita Sans"; pixelSize: 58; weight: Font.Bold; letterSpacing: -1 }
                     wrapMode: Text.Wrap
@@ -153,6 +154,7 @@ ShellRoot {
                     width: parent.width
                     text: [raiz.spotify?.trackArtist, raiz.spotify?.trackAlbum].filter(t => t).join("  ·  ")
                     textFormat: Text.PlainText
+                    style: Text.Raised; styleColor: "#90000000"   // sombra: legível em fundo claro
                     color: raiz.cores.apagado
                     font { family: "Adwaita Sans"; pixelSize: 24 }
                     elide: Text.ElideRight
@@ -186,12 +188,14 @@ ShellRoot {
                         text: raiz.tempo(raiz.spotify?.position ?? 0)
                         color: raiz.cores.apagado
                         font { family: "Adwaita Sans"; pixelSize: 16 }
+                        style: Text.Raised; styleColor: "#90000000"
                     }
                     Text {
                         anchors.right: parent.right
                         text: raiz.tempo(trilho.total)
                         color: raiz.cores.apagado
                         font { family: "Adwaita Sans"; pixelSize: 16 }
+                        style: Text.Raised; styleColor: "#90000000"
                     }
                 }
             }

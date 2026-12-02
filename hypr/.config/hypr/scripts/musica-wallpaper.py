@@ -159,7 +159,7 @@ def frente(imagem, cor, saida):
     sup.write_to_png(saida)
 
 
-BRILHO_FUNDO = 0.20     # brilho médio que o fundo deve ter (0 = preto, 1 = branco)
+BRILHO_FUNDO = 0.34     # brilho médio que o fundo deve ter (0 = preto, 1 = branco)
 
 
 def acabamento_do_fundo(arquivo, cor):
@@ -189,7 +189,7 @@ def acabamento_do_fundo(arquivo, cor):
     # bordas sombreadas (vinheta)
     vin = cairo.RadialGradient(LARG / 2, ALT / 2, ALT * 0.45, LARG / 2, ALT / 2, LARG * 0.62)
     vin.add_color_stop_rgba(0, 0, 0, 0, 0)
-    vin.add_color_stop_rgba(1, 0, 0, 0, 0.6)
+    vin.add_color_stop_rgba(1, 0, 0, 0, 0.4)
     ctx.set_source(vin)
     ctx.paint()
     sup.write_to_png(arquivo)
@@ -252,7 +252,7 @@ def main():
     ff = ["nice", "-n", "15", "ffmpeg", "-v", "error", "-y"]
     # fundo: capa ampliada para cobrir a tela, bem desfocada e escurecida
     subprocess.run(ff + ["-i", str(capa_png), "-vf",
-        f"scale={LARG}:{LARG},crop={LARG}:{ALT},boxblur=30:3,eq=brightness=-0.12:saturation=1.3",
+        f"scale={LARG}:{LARG},crop={LARG}:{ALT},boxblur=30:3,eq=brightness=-0.04:saturation=1.3",
         "-frames:v", "1", str(pasta / "fundo.png")], check=True)
     acabamento_do_fundo(str(pasta / "fundo.png"), cor)
 
