@@ -31,6 +31,7 @@ ShellRoot {
     // ---------- estado ----------
     property var cores: ({ texto: "#f5ecee", apagado: "#b9a9ad", destaque: "#e3123b", destaque2: "#ff7b5c" })
     property var alturas: []
+    property bool parado: true               // sem som: as barras descem suavemente
     property bool economia: true             // começa escondido até ler o estado
     property bool temaLigado: false
     property int telasLivres: 0              // quantos monitores estão mostrando isto
@@ -73,7 +74,7 @@ ShellRoot {
         running: raiz.telasLivres > 0 && raiz.tocandoAlgo
         command: ["cava", "-p", Quickshell.shellPath("cava.conf")]
         stdout: SplitParser { onRead: linha => raiz.alturas = linha.split(";") }
-        onRunningChanged: if (!running) raiz.alturas = []
+        onRunningChanged: { raiz.parado = !running; if (!running) raiz.alturas = [] }
     }
 
     // ---------- uma janela por monitor ----------
@@ -117,7 +118,10 @@ ShellRoot {
                         width: barras.larg
                         height: Math.max(6, (Number(raiz.alturas[index]) || 0) / 1000 * raiz.alturaBarras)
                         radius: Math.min(width, height) / 2
-                        opacity: raiz.alturas.length ? 0.9 : 0.35
+                        opacity: raiz.parado ? 0.35 : 0.9
+                        // só ao parar: com música, o cava já manda o movimento pronto
+                        Behavior on height { enabled: raiz.parado; NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
+                        Behavior on opacity { NumberAnimation { duration: 900 } }
                         gradient: Gradient {
                             GradientStop { position: 0; color: raiz.cores.destaque }
                             GradientStop { position: 1; color: Qt.alpha(raiz.cores.destaque2, 0.35 + 0.35 * (1 - ponta)) }

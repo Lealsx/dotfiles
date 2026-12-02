@@ -19,6 +19,7 @@
 #  que acontecem uma vez só (não pesam):
 #   - cartão "Tocando agora" com a capa, deslizando pela direita (SwayNC)
 #   - pulso de luz na borda da janela ativa, na cor do álbum
+#  Play/pause → o vinil pega velocidade ou freia (wallpaper-pausa.sh).
 #  Desligado → volta o tema Muzan (cores-muzan.* e o papel de parede normal).
 # =============================================================
 
@@ -117,6 +118,8 @@ trocar_fundo() {
         # replace = toca já | append = entra na fila | loop-file só vale para aquele arquivo
         mpv_comando loadfile "$ALBUM/transicao.mp4" replace -1 "loop-file=no"
         mpv_comando loadfile "$ALBUM/wallpaper.mp4" append -1 "loop-file=inf"
+        # música pausada? a transição toca mesmo assim e depois o vinil para
+        ( sleep 0.3; "$SCRIPTS/wallpaper-pausa.sh" auto ) >/dev/null 2>&1 8>&- 9>&- &
     else
         setsid "$SCRIPTS/wallpaper.sh" >/dev/null 2>&1 8>&- 9>&-
     fi
@@ -223,8 +226,12 @@ while true; do
     # --follow: uma linha nova a cada mudança (música, play/pause...)
     # trackid = identificador da música | artUrl = capa do álbum
     playerctl -p spotify --follow metadata \
-        --format '{{mpris:trackid}}|{{mpris:artUrl}}|{{title}}|{{artist}}|{{album}}' 2>/dev/null 9>&- |
-    while IFS='|' read -r faixa url musica artista album; do
+        --format '{{status}}|{{mpris:trackid}}|{{mpris:artUrl}}|{{title}}|{{artist}}|{{album}}' 2>/dev/null 9>&- |
+    while IFS='|' read -r estado faixa url musica artista album; do
+        if [ "$estado" != "$estado_anterior" ]; then       # play, pause ou fechou:
+            "$SCRIPTS/wallpaper-pausa.sh" auto >/dev/null 2>&1 8>&- 9>&- &   # o vinil gira ou freia
+            estado_anterior="$estado"
+        fi
         [ -z "$url" ] && continue                          # Spotify fechou: fica o último
         if [ "$faixa" != "$faixa_anterior" ]; then         # trocou de MÚSICA
             # na primeira linha (ao iniciar) só baixa a capa, sem mostrar o cartão
